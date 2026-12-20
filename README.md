@@ -36,8 +36,8 @@
 Клонируйте репозиторий и перейдите в каталог проекта:
 
 ```bash
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/<REPOSITORY_NAME>.git
-cd <REPOSITORY_NAME>
+git clone https://github.com/korser158/buyer-cabinet.git
+cd buyer-cabinet
 ```
 
 Установите зависимости и запустите dev-сервер:
@@ -80,7 +80,7 @@ git branch -M main
 git add .
 git status
 git commit -m "Initial commit"
-git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/<REPOSITORY_NAME>.git
+git remote add origin https://github.com/korser158/buyer-cabinet.git
 git push -u origin main
 ```
 
