@@ -31,6 +31,7 @@ function App() {
   const [showDemo, setShowDemo] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [highlighted, setHighlighted] = useState<string | null>(null)
+  const [mobileSection, setMobileSection] = useState<'home' | 'documents' | 'payer'>('home')
   const order = useMemo(() => makeScenario(scenario), [scenario])
   const filteredItems = order.items.filter(item => {
     const matchesQuery = `${item.clientName} ${item.supplierName ?? ''} ${item.supplierSku ?? ''}`.toLowerCase().includes(query.toLowerCase())
@@ -40,7 +41,12 @@ function App() {
   const isCurrent = scenario === 'current'
   const isPaid = order.paymentStatus === 'paid'
   const progress = isPaid ? 100 : scenario === 'ready' ? 100 : 55
+  const goToTop = () => {
+    setMobileSection('home')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const jumpTo = (id: string) => {
+    setMobileSection(id === 'documents' ? 'documents' : 'payer')
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setHighlighted(id)
     window.setTimeout(() => setHighlighted(current => current === id ? null : current), 1400)
@@ -50,14 +56,45 @@ function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><Package size={20}/></div><div><b>Снабжение<span>+</span></b><small>Кабинет покупателя</small></div></div>
       <div className="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <button className="nav-item active"><LayoutDashboard size={18}/> Мои заявки <span className="nav-count">1</span></button>
+      <button className="nav-item active" onClick={goToTop}><LayoutDashboard size={18}/> Мои заявки <span className="nav-count">1</span></button>
       <button className="nav-item" onClick={() => jumpTo('documents')}><FileText size={18}/> Документы</button>
       <button className="nav-item" onClick={() => jumpTo('payer')}><Building2 size={18}/> Реквизиты</button>
       <div className="sidebar-bottom"><button className="mobile-help" aria-label="Помощь" onClick={() => setHelpOpen(true)}><CircleHelp size={19}/></button><div className="support-card"><div className="support-icon"><CircleHelp size={18}/></div><b>Нужна помощь?</b><p>Свяжитесь с менеджером, если у вас возникли вопросы по заявке.</p><a href="mailto:buyer@example.com">buyer@example.com <ArrowRight size={13}/></a></div><div className="profile"><div className="avatar">УП</div><div><b>Учебный покупатель</b><small>Профиль компании</small></div><LogOut size={16} className="muted-icon" role="button" aria-label="Выйти"/></div></div>
     </aside>
 
     <main className="main-area">
-      <header className="topbar"><nav className="breadcrumb" aria-label="Навигация"><a href="#items">Кабинет</a><span>/</span><a href="#items">Мои заявки</a><span>/</span><b>№ {order.number}</b></nav><div className="top-actions"><span className="demo-chip"><span/> Демо-режим</span><div className="top-user" aria-label="Профиль: Учебный покупатель"><span className="top-user-copy"><b>Учебный покупатель</b><small>Профиль компании</small></span><div className="top-avatar" aria-hidden="true">УП</div></div></div></header>
+      <nav className="mobile-nav" aria-label="Быстрая навигация">
+        <button
+          className={`mobile-nav-item ${mobileSection === 'home' ? 'active' : ''}`}
+          onClick={goToTop}
+          aria-label="Мои заявки"
+          title="Мои заявки"
+          aria-current={mobileSection === 'home' ? 'page' : undefined}
+        ><LayoutDashboard size={18}/></button>
+        <button
+          className={`mobile-nav-item ${mobileSection === 'documents' ? 'active' : ''}`}
+          onClick={() => jumpTo('documents')}
+          aria-label="Документы"
+          title="Документы"
+          aria-current={mobileSection === 'documents' ? 'location' : undefined}
+        ><FileText size={18}/></button>
+        <button
+          className={`mobile-nav-item ${mobileSection === 'payer' ? 'active' : ''}`}
+          onClick={() => jumpTo('payer')}
+          aria-label="Реквизиты"
+          title="Реквизиты"
+          aria-current={mobileSection === 'payer' ? 'location' : undefined}
+        ><Building2 size={18}/></button>
+        <button
+          className="mobile-nav-item mobile-nav-help"
+          onClick={() => setHelpOpen(true)}
+          aria-label="Помощь"
+          title="Помощь"
+          type="button"
+        ><CircleHelp size={18}/></button>
+        <span className="mobile-nav-avatar" aria-label="Учебный покупатель">УП</span>
+      </nav>
+      <header className="topbar"><nav className="breadcrumb" aria-label="Навигация"><a href="#items">Кабинет</a><span>/</span><a href="#items">Мои заявки</a><span>/</span><b>№ {order.number}</b></nav><div className="top-actions"><span className="demo-chip"><span/> демо</span><div className="top-user" aria-label="Профиль: Учебный покупатель"><span className="top-user-copy"><b>Учебный покупатель</b><small>Профиль компании</small></span><div className="top-avatar" aria-hidden="true">УП</div></div></div></header>
       <div className="content">
         <div className="page-heading"><div><div className="eyebrow">ДЕТАЛИ ЗАЯВКИ</div><h1>Заявка № {order.number}</h1><p className="subtitle">Информация о подборе товаров, стоимости и документах</p></div><button className="outline-button" onClick={() => window.print()}><FileText size={16}/> Распечатать</button></div>
 
